@@ -1,0 +1,1508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FoodFlow</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0D0C0A;--surface:#181614;--card:#222019;--border:#2E2B27;
+  --primary:#F4821F;--primary-light:#FF9A40;--accent:#FFD166;
+  --text:#F0EBE3;--muted:#8A8480;--danger:#E85D5D;--success:#5DB87A;
+  --warning:#F4A535;--info:#5B9BD5;
+}
+body{background:var(--bg);color:var(--text);font-family:'Sora',sans-serif;min-height:100vh;overflow-x:hidden}
+.app{display:flex;min-height:100vh}
+/* SIDEBAR */
+.sidebar{width:240px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:0;flex-shrink:0;transition:.3s}
+.sidebar-logo{padding:24px 20px;border-bottom:1px solid var(--border)}
+.sidebar-logo h1{font-size:22px;font-weight:800;color:var(--primary)}
+.sidebar-logo span{font-size:11px;color:var(--muted);display:block;margin-top:2px;font-family:'Space Mono',monospace}
+.sidebar-user{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px}
+.user-avatar{width:36px;height:36px;border-radius:50%;background:var(--primary);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex-shrink:0}
+.user-info{flex:1;min-width:0}
+.user-name{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.user-role{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.sidebar-nav{flex:1;padding:12px 0;overflow-y:auto}
+.nav-section{padding:8px 20px 4px;font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;font-weight:600}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 20px;cursor:pointer;transition:.2s;font-size:13px;font-weight:500;color:var(--muted);position:relative}
+.nav-item:hover{background:rgba(244,130,31,.08);color:var(--text)}
+.nav-item.active{background:rgba(244,130,31,.12);color:var(--primary)}
+.nav-item.active::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--primary);border-radius:0 2px 2px 0}
+.nav-badge{background:var(--danger);color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:10px;margin-left:auto}
+.sidebar-footer{padding:16px 20px;border-top:1px solid var(--border)}
+.logout-btn{width:100%;padding:10px;background:transparent;border:1px solid var(--border);color:var(--muted);border-radius:8px;cursor:pointer;font-size:13px;font-family:'Sora',sans-serif;transition:.2s}
+.logout-btn:hover{border-color:var(--danger);color:var(--danger)}
+/* MAIN */
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.topbar{padding:16px 28px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--surface)}
+.topbar-title{font-size:18px;font-weight:700}
+.topbar-actions{display:flex;align-items:center;gap:12px}
+.notif-btn{position:relative;background:var(--card);border:1px solid var(--border);border-radius:8px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;transition:.2s}
+.notif-btn:hover{border-color:var(--primary)}
+.notif-dot{position:absolute;top:6px;right:6px;width:8px;height:8px;background:var(--danger);border-radius:50%;border:2px solid var(--surface)}
+.content{flex:1;padding:28px;overflow-y:auto}
+/* CARDS */
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px}
+.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.card-title{font-size:15px;font-weight:600}
+/* STATS */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;margin-bottom:24px}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px}
+.stat-icon{font-size:24px;margin-bottom:8px}
+.stat-value{font-size:26px;font-weight:800;color:var(--primary)}
+.stat-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-top:2px}
+/* BUTTONS */
+.btn{padding:9px 18px;border-radius:8px;border:none;cursor:pointer;font-size:13px;font-weight:600;font-family:'Sora',sans-serif;transition:.2s;display:inline-flex;align-items:center;gap:6px}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-primary:hover{background:var(--primary-light)}
+.btn-ghost{background:transparent;color:var(--text);border:1px solid var(--border)}
+.btn-ghost:hover{border-color:var(--primary);color:var(--primary)}
+.btn-danger{background:var(--danger);color:#fff}
+.btn-danger:hover{opacity:.85}
+.btn-success{background:var(--success);color:#fff}
+.btn-sm{padding:6px 12px;font-size:12px}
+.btn-xs{padding:4px 10px;font-size:11px;border-radius:6px}
+/* FORMS */
+.form-group{margin-bottom:16px}
+.form-label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px}
+.form-input{width:100%;background:var(--surface);border:1px solid var(--border);color:var(--text);padding:10px 14px;border-radius:8px;font-size:13px;font-family:'Sora',sans-serif;transition:.2s;outline:none}
+.form-input:focus{border-color:var(--primary)}
+.form-input::placeholder{color:var(--muted)}
+select.form-input option{background:var(--surface)}
+/* TABLES */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;padding:10px 12px;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--border)}
+td{padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.04);vertical-align:middle}
+tr:hover td{background:rgba(255,255,255,.02)}
+/* BADGES */
+.badge{padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;display:inline-block}
+.badge-pending{background:rgba(244,165,53,.15);color:var(--warning)}
+.badge-preparing{background:rgba(91,155,213,.15);color:var(--info)}
+.badge-delivery{background:rgba(244,130,31,.15);color:var(--primary)}
+.badge-delivered{background:rgba(93,184,122,.15);color:var(--success)}
+.badge-admin{background:rgba(244,130,31,.15);color:var(--primary)}
+.badge-new_admin{background:rgba(91,155,213,.15);color:var(--info)}
+.badge-customer{background:rgba(93,184,122,.15);color:var(--success)}
+.badge-delivery-role{background:rgba(255,209,102,.15);color:var(--accent)}
+.badge-approved{background:rgba(93,184,122,.15);color:var(--success)}
+.badge-draft{background:rgba(244,165,53,.15);color:var(--warning)}
+.badge-rejected{background:rgba(232,93,93,.15);color:var(--danger)}
+/* FOOD GRID */
+.food-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
+.food-card{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;transition:.2s;cursor:pointer;position:relative}
+.food-card:hover{border-color:var(--primary);transform:translateY(-2px)}
+.food-emoji{font-size:56px;text-align:center;padding:20px;background:var(--surface)}
+.food-body{padding:14px}
+.food-name{font-size:14px;font-weight:600;margin-bottom:4px}
+.food-desc{font-size:11px;color:var(--muted);margin-bottom:10px;line-height:1.5}
+.food-footer{display:flex;align-items:center;justify-content:space-between}
+.food-price{font-size:16px;font-weight:700;color:var(--primary)}
+.food-actions{display:flex;gap:6px}
+.pin-btn{background:none;border:none;cursor:pointer;font-size:18px;transition:.2s;line-height:1}
+.pin-btn:hover{transform:scale(1.2)}
+.add-cart-btn{background:var(--primary);border:none;color:#fff;width:28px;height:28px;border-radius:8px;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;transition:.2s}
+.add-cart-btn:hover{background:var(--primary-light)}
+/* CART */
+.cart-item{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}
+.cart-emoji{font-size:30px}
+.cart-info{flex:1}
+.cart-name{font-size:13px;font-weight:600}
+.cart-price{font-size:12px;color:var(--muted)}
+.qty-control{display:flex;align-items:center;gap:8px}
+.qty-btn{background:var(--border);border:none;color:var(--text);width:26px;height:26px;border-radius:6px;cursor:pointer;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;transition:.2s}
+.qty-btn:hover{background:var(--primary);color:#fff}
+.qty-num{font-size:13px;font-weight:600;min-width:20px;text-align:center}
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(4px);z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:28px;width:100%;max-width:480px;max-height:90vh;overflow-y:auto;position:relative}
+.modal-wide{max-width:640px}
+.modal-title{font-size:18px;font-weight:700;margin-bottom:20px}
+.modal-close{position:absolute;top:20px;right:20px;background:none;border:none;color:var(--muted);cursor:pointer;font-size:20px;line-height:1}
+.modal-close:hover{color:var(--text)}
+/* LOGIN */
+.login-page{min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg);padding:20px}
+.login-box{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:40px;width:100%;max-width:400px}
+.login-logo{text-align:center;margin-bottom:32px}
+.login-logo h1{font-size:32px;font-weight:800;color:var(--primary)}
+.login-logo p{font-size:13px;color:var(--muted);margin-top:4px}
+.tab-switch{display:flex;background:var(--surface);border-radius:10px;padding:4px;margin-bottom:24px;gap:4px}
+.tab-switch button{flex:1;padding:8px;border:none;background:none;color:var(--muted);border-radius:8px;cursor:pointer;font-size:13px;font-weight:600;font-family:'Sora',sans-serif;transition:.2s}
+.tab-switch button.active{background:var(--primary);color:#fff}
+/* ORDER STATUS */
+.status-steps{display:flex;align-items:center;gap:0;margin:20px 0}
+.step{flex:1;text-align:center;position:relative}
+.step::before{content:'';position:absolute;top:16px;left:-50%;right:50%;height:2px;background:var(--border);z-index:0}
+.step:first-child::before{display:none}
+.step-circle{width:32px;height:32px;border-radius:50%;border:2px solid var(--border);background:var(--card);display:flex;align-items:center;justify-content:center;margin:0 auto 6px;font-size:14px;position:relative;z-index:1;transition:.3s}
+.step.done .step-circle{background:var(--success);border-color:var(--success)}
+.step.active .step-circle{border-color:var(--primary);box-shadow:0 0 0 4px rgba(244,130,31,.2)}
+.step.done::before{background:var(--success)}
+.step-label{font-size:10px;color:var(--muted)}
+/* NOTIFICATIONS */
+.notif-panel{position:fixed;top:64px;right:20px;width:320px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;z-index:500;max-height:400px;overflow-y:auto;box-shadow:0 16px 40px rgba(0,0,0,.4)}
+.notif-item{padding:10px;border-radius:8px;margin-bottom:8px;background:var(--surface);font-size:12px;line-height:1.5}
+.notif-item.unread{border-left:3px solid var(--primary)}
+.notif-time{font-size:10px;color:var(--muted);margin-top:4px}
+/* TABS */
+.tabs{display:flex;border-bottom:1px solid var(--border);margin-bottom:20px;gap:0}
+.tab-btn{padding:10px 18px;border:none;background:none;color:var(--muted);cursor:pointer;font-size:13px;font-weight:600;font-family:'Sora',sans-serif;border-bottom:2px solid transparent;margin-bottom:-1px;transition:.2s}
+.tab-btn.active{color:var(--primary);border-bottom-color:var(--primary)}
+/* RATING */
+.stars{display:flex;gap:4px}
+.star{font-size:22px;cursor:pointer;transition:.2s}
+.star:hover,.star.active{filter:brightness(1.2)}
+/* MAP/LOCATION */
+.location-drop{background:var(--surface);border:2px dashed var(--border);border-radius:12px;padding:20px;text-align:center;cursor:pointer;transition:.2s}
+.location-drop:hover{border-color:var(--primary)}
+.location-set{background:rgba(93,184,122,.08);border-color:var(--success);color:var(--success)}
+/* WALLET */
+.wallet-card{background:linear-gradient(135deg,#F4821F,#FFD166);border-radius:16px;padding:24px;color:#000;margin-bottom:20px}
+.wallet-label{font-size:11px;font-weight:700;opacity:.7;text-transform:uppercase;letter-spacing:1px}
+.wallet-balance{font-size:38px;font-weight:800;margin:4px 0}
+/* ALERTS */
+.alert{padding:12px 16px;border-radius:8px;font-size:13px;margin-bottom:16px;display:flex;align-items:flex-start;gap:8px}
+.alert-success{background:rgba(93,184,122,.1);border:1px solid rgba(93,184,122,.3);color:var(--success)}
+.alert-error{background:rgba(232,93,93,.1);border:1px solid rgba(232,93,93,.3);color:var(--danger)}
+.alert-warning{background:rgba(244,165,53,.1);border:1px solid rgba(244,165,53,.3);color:var(--warning)}
+.alert-info{background:rgba(91,155,213,.1);border:1px solid rgba(91,155,213,.3);color:var(--info)}
+/* QR */
+.qr-display{background:#fff;border-radius:12px;padding:16px;text-align:center;max-width:200px;margin:0 auto}
+.qr-display img{width:160px;height:160px;display:block;margin:0 auto}
+/* EMPTY */
+.empty-state{text-align:center;padding:40px 20px;color:var(--muted)}
+.empty-state .empty-icon{font-size:48px;margin-bottom:12px}
+.empty-state p{font-size:14px}
+/* SEARCH */
+.search-bar{display:flex;gap:12px;margin-bottom:20px;align-items:center;flex-wrap:wrap}
+.search-input{flex:1;min-width:200px;background:var(--card);border:1px solid var(--border);color:var(--text);padding:9px 14px;border-radius:8px;font-size:13px;font-family:'Sora',sans-serif;outline:none}
+.search-input:focus{border-color:var(--primary)}
+.filter-select{background:var(--card);border:1px solid var(--border);color:var(--text);padding:9px 14px;border-radius:8px;font-size:13px;font-family:'Sora',sans-serif;outline:none;cursor:pointer}
+/* DELIVERY ORDER CARD */
+.order-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:12px}
+.order-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.order-id{font-size:12px;color:var(--muted);font-family:'Space Mono',monospace}
+.order-items{font-size:13px;margin-bottom:10px;line-height:1.6}
+.order-meta{display:flex;gap:16px;font-size:12px;color:var(--muted)}
+/* SCROLL CUSTOM */
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:var(--surface)}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--muted)}
+/* MESSAGE BUBBLE */
+.msg-bubble{background:var(--surface);border-radius:10px;padding:10px 14px;font-size:13px;margin-bottom:8px;border:1px solid var(--border)}
+.msg-from{font-size:10px;color:var(--muted);margin-bottom:3px;text-transform:uppercase;letter-spacing:.5px}
+/* LOADING */
+.spinner{display:inline-block;width:18px;height:18px;border:2px solid var(--border);border-top-color:var(--primary);border-radius:50%;animation:spin .6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* RESPONSIVE */
+@media(max-width:768px){
+  .sidebar{display:none}
+  .food-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+  .stats-grid{grid-template-columns:1fr 1fr}
+  .content{padding:16px}
+}
+.divider{border:none;border-top:1px solid var(--border);margin:16px 0}
+.text-muted{color:var(--muted);font-size:12px}
+.flex{display:flex}
+.items-center{align-items:center}
+.gap-2{gap:8px}
+.gap-3{gap:12px}
+.mb-4{margin-bottom:16px}
+.ml-auto{margin-left:auto}
+.w-full{width:100%}
+.text-right{text-align:right}
+.font-mono{font-family:'Space Mono',monospace}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="modal-root"></div>
+
+<script>
+// ===================== DATABASE =====================
+const db = {
+  users: [
+    { id: 1, role: 'admin', name: 'Admin', phone: 'admin', password: '123456789', wallet: 0, active: true, createdAt: Date.now() },
+    { id: 2, role: 'new_admin', name: 'SareyRoth', phone: '012345678', password: 'admin123', wallet: 0, active: true, createdAt: Date.now() },
+    { id: 3, role: 'delivery', name: 'Dara Driver', phone: '011111111', password: 'deliver1', wallet: 0, active: true, createdAt: Date.now() },
+    { id: 4, role: 'customer', name: 'Chenda', phone: '070000001', password: 'test123', wallet: 15, active: true, createdAt: Date.now(), pinnedFoods: [] },
+  ],
+  foods: [
+    { id: 1, name: 'Amok Fish', price: 8, emoji: '🐟', desc: 'Traditional Cambodian fish curry steamed in banana leaves with coconut milk and kroeung paste.', recipe: 'Mix fish with coconut milk, lemongrass paste (kroeung), fish sauce, kaffir lime leaves, and eggs. Steam in banana leaf cups for 20–25 min.', cat: 'Traditional', status: 'approved', createdBy: 1 },
+    { id: 2, name: 'Lok Lak', price: 9, emoji: '🥩', desc: 'Stir-fried beef cubes with crisp vegetables, served over rice with pepper-lime dipping sauce.', recipe: 'Marinate beef with oyster sauce, soy sauce, garlic. Stir-fry on high heat with tomato and onion. Serve with egg and lime-pepper sauce.', cat: 'Traditional', status: 'approved', createdBy: 1 },
+    { id: 3, name: 'Bai Sach Chrouk', price: 5, emoji: '🍖', desc: 'Charcoal-grilled pork slices over jasmine rice with pickled daikon and cucumber.', recipe: 'Marinate pork in coconut milk and garlic overnight. Grill on charcoal until caramelized. Serve with broken rice and ginger fish soup.', cat: 'Rice', status: 'approved', createdBy: 1 },
+    { id: 4, name: 'Kuy Teav', price: 4, emoji: '🍜', desc: 'Silky rice noodle soup in rich pork or beef broth with herbs and bean sprouts.', recipe: 'Simmer pork bones with star anise, cinnamon, and fish sauce for 4 hours. Add rice noodles, garnish with bean sprouts, lime, chili.', cat: 'Noodles', status: 'approved', createdBy: 1 },
+    { id: 5, name: 'Nom Banh Chok', price: 4, emoji: '🌿', desc: 'Thin rice noodles with green fish-based gravy and a rainbow of fresh herbs.', recipe: 'Blend fermented fish with lemongrass, turmeric, and kaffir lime into a smooth green curry. Pour over rice noodles with banana blossom.', cat: 'Noodles', status: 'approved', createdBy: 1 },
+    { id: 6, name: 'Cha Kroeung Saich Ko', price: 7, emoji: '🍋', desc: 'Aromatic lemongrass stir-fry with tender beef and fragrant Cambodian spice paste.', recipe: 'Pound kroeung paste: lemongrass, galangal, kaffir lime, turmeric, chili. Stir-fry with beef until fragrant. Finish with fish sauce and basil.', cat: 'Stir-fry', status: 'approved', createdBy: 1 },
+    { id: 7, name: 'Samlor Machu', price: 6, emoji: '🍲', desc: 'Sour Cambodian soup with pineapple, tomato, and your choice of fish or shrimp.', recipe: 'Boil fish/shrimp in broth with tamarind, pineapple chunks, tomatoes, and mushrooms. Season with fish sauce and lime. Garnish with bean sprouts.', cat: 'Soup', status: 'approved', createdBy: 1 },
+    { id: 8, name: 'Banh Mi', price: 3, emoji: '🥖', desc: 'Crispy French baguette stuffed with pâté, pork, pickled veg and chili.', recipe: 'Slice baguette, spread with pâté and mayo. Layer with cold cuts, pickled carrot-daikon, fresh cucumber, cilantro and jalapeño.', cat: 'Sandwich', status: 'approved', createdBy: 1 },
+  ],
+  orders: [],
+  transactions: [],
+  auditLogs: [],
+  pendingApprovals: [],
+  notifications: [],
+  ratings: [],
+  settings: { freeDeliveryLimit: 20, deliveryFee: 2, qrAba: '', qrAcleda: '' },
+  seq: { user: 5, food: 9, order: 1, tx: 1, log: 1, approval: 1, notif: 1, rating: 1 },
+};
+
+// ===================== STATE =====================
+let state = {
+  user: null,
+  view: 'login',
+  loginTab: 'login',
+  cart: [],
+  cartLocation: null,
+  showNotif: false,
+  alert: null,
+  modal: null,
+  searchQ: '',
+  catFilter: 'All',
+  activeTab: '',
+  pendingRating: null,
+};
+
+// ===================== HELPERS =====================
+const nextId = (key) => db.seq[key]++;
+const now = () => new Date().toLocaleString('en-US', { hour12: false });
+const ts = () => Date.now();
+const esc = (s = '') => String(s).replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const fmtMoney = (n) => `$${Number(n).toFixed(2)}`;
+const unreadNotifs = () => db.notifications.filter(n => n.userId === state.user?.id && !n.read).length;
+
+function addLog(action, targetId = null) {
+  if (!state.user) return;
+  db.auditLogs.unshift({ id: nextId('log'), time: now(), userId: state.user.id, userName: state.user.name, role: state.user.role, action, targetId, ts: ts() });
+}
+function addNotif(userId, msg) {
+  db.notifications.unshift({ id: nextId('notif'), userId, msg, read: false, time: now(), ts: ts() });
+}
+function showAlert(type, msg) {
+  state.alert = { type, msg };
+  render();
+  setTimeout(() => { state.alert = null; render(); }, 3500);
+}
+function openModal(name, data = {}) { state.modal = { name, data }; render(); }
+function closeModal() { state.modal = null; render(); }
+function nav(view, tab = '') { state.view = view; state.activeTab = tab; state.showNotif = false; render(); }
+
+function cartTotal() { return state.cart.reduce((s, i) => s + i.price * i.qty, 0); }
+function cartCount() { return state.cart.reduce((s, i) => s + i.qty, 0); }
+function deliveryFee() { return cartTotal() >= db.settings.freeDeliveryLimit ? 0 : db.settings.deliveryFee; }
+function grandTotal() { return cartTotal() + deliveryFee(); }
+
+function addToCart(food) {
+  const ex = state.cart.find(i => i.id === food.id);
+  if (ex) ex.qty++;
+  else state.cart.push({ ...food, qty: 1 });
+  render();
+}
+function removeFromCart(id) { state.cart = state.cart.filter(i => i.id !== id); render(); }
+function changeQty(id, delta) {
+  const item = state.cart.find(i => i.id === id);
+  if (!item) return;
+  item.qty = Math.max(0, item.qty + delta);
+  if (item.qty === 0) removeFromCart(id);
+  else render();
+}
+
+function pinFood(foodId) {
+  const u = db.users.find(u => u.id === state.user.id);
+  if (!u.pinnedFoods) u.pinnedFoods = [];
+  if (u.pinnedFoods.includes(foodId)) u.pinnedFoods = u.pinnedFoods.filter(f => f !== foodId);
+  else u.pinnedFoods.push(foodId);
+  state.user = u;
+  render();
+}
+
+function placeOrder(method) {
+  if (!state.cartLocation) { showAlert('error', 'Please drop your delivery location first.'); return; }
+  if (state.cart.length === 0) { showAlert('error', 'Cart is empty.'); return; }
+  const total = cartTotal();
+  const fee = deliveryFee();
+  const grand = grandTotal();
+
+  if (method === 'wallet') {
+    const u = db.users.find(u => u.id === state.user.id);
+    if (u.wallet < grand) { showAlert('error', `Insufficient wallet balance. Need ${fmtMoney(grand)}, have ${fmtMoney(u.wallet)}.`); openModal('topup', { required: grand - u.wallet }); return; }
+    u.wallet -= grand;
+    state.user = u;
+  }
+
+  const order = {
+    id: nextId('order'),
+    customerId: state.user.id,
+    customerName: state.user.name,
+    driverId: null,
+    items: [...state.cart],
+    total, fee, grand,
+    payMethod: method,
+    status: method === 'direct' ? 'pending_payment' : 'pending',
+    location: state.cartLocation,
+    ts: ts(),
+    time: now(),
+    messages: [],
+  };
+  db.orders.unshift(order);
+  addLog(`Placed order #${order.id} — ${fmtMoney(grand)} via ${method === 'wallet' ? 'Wallet' : 'Direct Checkout'}`, order.id);
+  // Notify admin
+  const admins = db.users.filter(u => u.role === 'admin' || u.role === 'new_admin');
+  admins.forEach(a => addNotif(a.id, `New order #${order.id} from ${state.user.name} — ${fmtMoney(grand)}`));
+
+  state.cart = [];
+  state.cartLocation = null;
+  closeModal();
+  showAlert('success', `Order #${order.id} placed! Tracking it in My Orders.`);
+  state.view = 'orders';
+  render();
+}
+
+function updateOrderStatus(orderId, newStatus, driverId = null) {
+  const o = db.orders.find(o => o.id === orderId);
+  if (!o) return;
+  o.status = newStatus;
+  if (driverId) o.driverId = driverId;
+  addLog(`Order #${orderId} status → ${newStatus}`, orderId);
+  // notify customer
+  const msgs = { preparing: 'Your order is being prepared! 🍳', out_for_delivery: 'Your order is on the way! 🛵', delivered: 'Order delivered! Enjoy your meal 🎉' };
+  if (msgs[newStatus]) addNotif(o.customerId, msgs[newStatus]);
+  if (newStatus === 'delivered') {
+    state.pendingRating = orderId;
+  }
+  render();
+}
+
+function sendMessage(orderId, fromId, fromName, msg) {
+  const o = db.orders.find(o => o.id === orderId);
+  if (!o) return;
+  o.messages.push({ from: fromName, msg, time: now() });
+  const targetId = fromId === o.customerId ? o.driverId : o.customerId;
+  if (targetId) addNotif(targetId, `Message from ${fromName}: "${msg}"`);
+  render();
+}
+
+// ===================== RENDER ENGINE =====================
+function render() {
+  const app = document.getElementById('app');
+  if (!state.user) { app.innerHTML = renderLogin(); bindLogin(); return; }
+  app.innerHTML = renderApp();
+  bindApp();
+  renderModals();
+}
+
+// ===================== LOGIN =====================
+function renderLogin() {
+  const isLogin = state.loginTab === 'login';
+  return `
+<div class="login-page">
+  <div class="login-box">
+    <div class="login-logo">
+      <h1>🍜 FoodFlow</h1>
+      <p>Cambodian Food Delivery Platform</p>
+    </div>
+    ${state.alert ? `<div class="alert alert-${state.alert.type}">⚠️ ${esc(state.alert.msg)}</div>` : ''}
+    <div class="tab-switch">
+      <button class="${isLogin ? 'active' : ''}" onclick="state.loginTab='login';render()">Sign In</button>
+      <button class="${!isLogin ? 'active' : ''}" onclick="state.loginTab='register';render()">Register</button>
+    </div>
+    ${isLogin ? `
+    <div id="login-form">
+      <div class="form-group"><label class="form-label">Phone / Username</label><input class="form-input" id="l-phone" placeholder="Enter your phone or username"></div>
+      <div class="form-group"><label class="form-label">Password</label><input class="form-input" id="l-pass" type="password" placeholder="Enter your password"></div>
+      <button class="btn btn-primary w-full" onclick="doLogin()" style="width:100%;justify-content:center;margin-top:4px">Sign In →</button>
+      <p style="text-align:center;margin-top:16px;font-size:12px;color:var(--muted)">Admin: <code>admin / 123456789</code></p>
+    </div>
+    ` : `
+    <div id="reg-form">
+      <div class="form-group"><label class="form-label">Full Name</label><input class="form-input" id="r-name" placeholder="Your full name"></div>
+      <div class="form-group"><label class="form-label">Phone Number</label><input class="form-input" id="r-phone" placeholder="e.g. 070123456"></div>
+      <div class="form-group"><label class="form-label">Password</label><input class="form-input" id="r-pass" type="password" placeholder="At least 6 characters"></div>
+      <button class="btn btn-primary w-full" onclick="doRegister()" style="width:100%;justify-content:center;margin-top:4px">Create Account →</button>
+    </div>
+    `}
+  </div>
+</div>`;
+}
+function bindLogin() {
+  document.querySelectorAll('.form-input').forEach(el => el.addEventListener('keydown', e => { if (e.key === 'Enter') { if (state.loginTab === 'login') doLogin(); else doRegister(); } }));
+}
+function doLogin() {
+  const phone = document.getElementById('l-phone')?.value.trim();
+  const pass = document.getElementById('l-pass')?.value;
+  const u = db.users.find(u => (u.phone === phone || u.name === phone) && u.password === pass && u.active);
+  if (!u) { showAlert('error', 'Invalid credentials. Please try again.'); return; }
+  state.user = u;
+  state.view = u.role === 'customer' ? 'home' : u.role === 'delivery' ? 'deliveryOrders' : 'dashboard';
+  state.cart = [];
+  render();
+}
+function doRegister() {
+  const name = document.getElementById('r-name')?.value.trim();
+  const phone = document.getElementById('r-phone')?.value.trim();
+  const pass = document.getElementById('r-pass')?.value;
+  if (!name || !phone || !pass) { showAlert('error', 'All fields are required.'); return; }
+  if (pass.length < 6) { showAlert('error', 'Password must be at least 6 characters.'); return; }
+  if (db.users.find(u => u.phone === phone)) { showAlert('error', `Phone number ${phone} is already registered. Please sign in.`); state.loginTab = 'login'; render(); return; }
+  const u = { id: nextId('user'), role: 'customer', name, phone, password: pass, wallet: 0, active: true, createdAt: ts(), pinnedFoods: [] };
+  db.users.push(u);
+  state.user = u;
+  state.view = 'home';
+  state.alert = null;
+  showAlert('success', `Welcome to FoodFlow, ${name}!`);
+}
+
+// ===================== APP SHELL =====================
+function renderApp() {
+  const u = state.user;
+  const role = u.role;
+  return `
+<div class="app">
+  ${renderSidebar()}
+  <div class="main">
+    ${renderTopbar()}
+    <div class="content">
+      ${state.alert ? `<div class="alert alert-${state.alert.type}">${state.alert.type === 'success' ? '✅' : state.alert.type === 'error' ? '❌' : 'ℹ️'} ${esc(state.alert.msg)}</div>` : ''}
+      ${state.showNotif ? renderNotifPanel() : ''}
+      ${renderView()}
+    </div>
+  </div>
+</div>`;
+}
+
+function renderSidebar() {
+  const u = state.user;
+  const r = u.role;
+  const navs = {
+    admin: [
+      { id: 'dashboard', icon: '📊', label: 'Dashboard' },
+      { id: 'users', icon: '👥', label: 'Users' },
+      { id: 'foods', icon: '🍽️', label: 'Menu' },
+      { id: 'orders', icon: '📦', label: 'Orders' },
+      { id: 'approvals', icon: '✅', label: 'Approvals', badge: db.pendingApprovals.filter(a => a.status === 'pending').length || null },
+      { id: 'auditLogs', icon: '📋', label: 'Audit Logs' },
+      { id: 'settings', icon: '⚙️', label: 'Settings' },
+    ],
+    new_admin: [
+      { id: 'dashboard', icon: '📊', label: 'Dashboard' },
+      { id: 'foods', icon: '🍽️', label: 'Menu' },
+      { id: 'users', icon: '👥', label: 'Users' },
+      { id: 'orders', icon: '📦', label: 'Orders' },
+    ],
+    customer: [
+      { id: 'home', icon: '🏠', label: 'Browse Food' },
+      { id: 'favorites', icon: '❤️', label: 'Favorites' },
+      { id: 'cart', icon: '🛒', label: `Cart ${cartCount() > 0 ? '(' + cartCount() + ')' : ''}` },
+      { id: 'orders', icon: '📦', label: 'My Orders' },
+      { id: 'wallet', icon: '💰', label: 'Wallet' },
+    ],
+    delivery: [
+      { id: 'deliveryOrders', icon: '🗺️', label: 'Available Orders' },
+      { id: 'deliveryActive', icon: '🛵', label: 'Active Order' },
+      { id: 'deliveryHistory', icon: '📋', label: 'History' },
+    ],
+  };
+  const items = navs[r] || [];
+  const roleLabel = { admin: 'Administrator', new_admin: 'Sub-Admin', customer: 'Customer', delivery: 'Delivery Driver' }[r];
+  return `
+<div class="sidebar">
+  <div class="sidebar-logo"><h1>🍜 FoodFlow</h1><span>Food Delivery Platform</span></div>
+  <div class="sidebar-user">
+    <div class="user-avatar">${u.name[0].toUpperCase()}</div>
+    <div class="user-info"><div class="user-name">${esc(u.name)}</div><div class="user-role">${roleLabel}</div></div>
+  </div>
+  <nav class="sidebar-nav">
+    ${items.map(n => `
+      <div class="nav-item ${state.view === n.id ? 'active' : ''}" onclick="nav('${n.id}')">
+        <span>${n.icon}</span><span>${n.label}</span>
+        ${n.badge ? `<span class="nav-badge">${n.badge}</span>` : ''}
+      </div>
+    `).join('')}
+  </nav>
+  <div class="sidebar-footer"><button class="logout-btn" onclick="doLogout()">Sign Out</button></div>
+</div>`;
+}
+
+function renderTopbar() {
+  const titles = { home: 'Browse Food', favorites: 'My Favorites', cart: 'Shopping Cart', orders: state.user.role === 'customer' ? 'My Orders' : 'All Orders', wallet: 'My Wallet', dashboard: 'Dashboard', users: 'User Management', foods: 'Menu Management', approvals: 'Approvals', auditLogs: 'Audit Logs', settings: 'Settings', deliveryOrders: 'Available Orders', deliveryActive: 'Active Delivery', deliveryHistory: 'Delivery History' };
+  const un = unreadNotifs();
+  return `
+<div class="topbar">
+  <div class="topbar-title">${titles[state.view] || ''}</div>
+  <div class="topbar-actions">
+    ${state.user.role === 'customer' ? `<span style="font-size:13px;color:var(--accent);font-weight:600">💰 ${fmtMoney(db.users.find(u=>u.id===state.user.id)?.wallet||0)}</span>` : ''}
+    <div class="notif-btn" onclick="state.showNotif=!state.showNotif;render()">🔔${un > 0 ? '<div class="notif-dot"></div>' : ''}</div>
+  </div>
+</div>`;
+}
+
+function renderNotifPanel() {
+  const notifs = db.notifications.filter(n => n.userId === state.user.id).slice(0, 15);
+  notifs.forEach(n => n.read = true);
+  return `
+<div class="notif-panel">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+    <strong style="font-size:14px">Notifications</strong>
+    <span style="font-size:12px;color:var(--muted);cursor:pointer" onclick="db.notifications=db.notifications.filter(n=>n.userId!==state.user.id);render()">Clear all</span>
+  </div>
+  ${notifs.length === 0 ? '<p style="text-align:center;color:var(--muted);font-size:13px;padding:12px">No notifications</p>' : ''}
+  ${notifs.map(n => `<div class="notif-item ${n.read ? '' : 'unread'}"><div>${esc(n.msg)}</div><div class="notif-time">${n.time}</div></div>`).join('')}
+</div>`;
+}
+
+function doLogout() { state.user = null; state.view = 'login'; state.cart = []; state.alert = null; render(); }
+
+// ===================== VIEWS =====================
+function renderView() {
+  const v = state.view;
+  if (v === 'home') return renderHome();
+  if (v === 'favorites') return renderFavorites();
+  if (v === 'cart') return renderCart();
+  if (v === 'orders') return state.user.role === 'customer' ? renderMyOrders() : renderAllOrders();
+  if (v === 'wallet') return renderWallet();
+  if (v === 'dashboard') return renderDashboard();
+  if (v === 'users') return renderUsers();
+  if (v === 'foods') return renderFoods();
+  if (v === 'approvals') return renderApprovals();
+  if (v === 'auditLogs') return renderAuditLogs();
+  if (v === 'settings') return renderSettings();
+  if (v === 'deliveryOrders') return renderDeliveryOrders();
+  if (v === 'deliveryActive') return renderDeliveryActive();
+  if (v === 'deliveryHistory') return renderDeliveryHistory();
+  return '<p>View not found</p>';
+}
+
+// ===== HOME / FOOD BROWSE =====
+function renderHome() {
+  const q = state.searchQ.toLowerCase();
+  const cat = state.catFilter;
+  const foods = db.foods.filter(f => f.status === 'approved' && (f.name.toLowerCase().includes(q) || f.desc.toLowerCase().includes(q)) && (cat === 'All' || f.cat === cat));
+  const cats = ['All', ...new Set(db.foods.filter(f => f.status === 'approved').map(f => f.cat))];
+  const pinned = db.users.find(u => u.id === state.user.id)?.pinnedFoods || [];
+  const freeLimit = db.settings.freeDeliveryLimit;
+  return `
+<div class="alert alert-info" style="margin-bottom:16px">🎉 Free delivery on orders over ${fmtMoney(freeLimit)}! Currently delivering for ${fmtMoney(db.settings.deliveryFee)} fee.</div>
+<div class="search-bar">
+  <input class="search-input" placeholder="🔍 Search food..." value="${esc(state.searchQ)}" oninput="state.searchQ=this.value;render()">
+  <select class="filter-select" onchange="state.catFilter=this.value;render()">
+    ${cats.map(c => `<option value="${c}" ${c===cat?'selected':''}>${c}</option>`).join('')}
+  </select>
+</div>
+${foods.length === 0 ? '<div class="empty-state"><div class="empty-icon">🍽️</div><p>No food found</p></div>' : ''}
+<div class="food-grid">
+${foods.map(f => `
+  <div class="food-card">
+    <div class="food-emoji" onclick="openModal('recipe','${f.id}')" style="cursor:pointer">${f.emoji}</div>
+    <div class="food-body">
+      <div class="food-name">${esc(f.name)}</div>
+      <div class="food-desc">${esc(f.desc)}</div>
+      <div class="food-footer">
+        <div class="food-price">${fmtMoney(f.price)}</div>
+        <div class="food-actions">
+          <button class="pin-btn" onclick="pinFood(${f.id})" title="${pinned.includes(f.id)?'Unpin':'Pin'}">${pinned.includes(f.id)?'❤️':'🤍'}</button>
+          <button class="add-cart-btn" onclick="addToCart(${JSON.stringify(f).replace(/"/g,'&quot;')})">+</button>
+        </div>
+      </div>
+    </div>
+  </div>
+`).join('')}
+</div>`;
+}
+
+// ===== FAVORITES =====
+function renderFavorites() {
+  const pinned = db.users.find(u => u.id === state.user.id)?.pinnedFoods || [];
+  const foods = db.foods.filter(f => pinned.includes(f.id) && f.status === 'approved');
+  if (foods.length === 0) return `<div class="empty-state"><div class="empty-icon">🤍</div><p>No favorites yet. Browse food and tap ❤️ to save!</p></div>`;
+  return `<div class="food-grid">${foods.map(f => `
+    <div class="food-card">
+      <div class="food-emoji">${f.emoji}</div>
+      <div class="food-body">
+        <div class="food-name">${esc(f.name)}</div>
+        <div class="food-desc">${esc(f.desc)}</div>
+        <div class="food-footer">
+          <div class="food-price">${fmtMoney(f.price)}</div>
+          <div class="food-actions">
+            <button class="pin-btn" onclick="pinFood(${f.id})">❤️</button>
+            <button class="add-cart-btn" onclick="addToCart(${JSON.stringify(f).replace(/"/g,'&quot;')})">+</button>
+          </div>
+        </div>
+      </div>
+    </div>`).join('')}</div>`;
+}
+
+// ===== CART =====
+function renderCart() {
+  if (state.cart.length === 0) return `<div class="empty-state"><div class="empty-icon">🛒</div><p>Your cart is empty. <span style="color:var(--primary);cursor:pointer" onclick="nav('home')">Browse food →</span></p></div>`;
+  const total = cartTotal();
+  const fee = deliveryFee();
+  const grand = grandTotal();
+  const freeLimit = db.settings.freeDeliveryLimit;
+  const toFree = freeLimit - total;
+  const user = db.users.find(u => u.id === state.user.id);
+  return `
+<div style="display:grid;grid-template-columns:1fr 340px;gap:20px;align-items:start" class="cart-layout">
+  <div>
+    <div class="card">
+      <div class="card-header"><span class="card-title">Cart Items</span><span style="font-size:13px;color:var(--muted)">${cartCount()} items</span></div>
+      ${state.cart.map(item => `
+        <div class="cart-item">
+          <div class="cart-emoji">${item.emoji}</div>
+          <div class="cart-info"><div class="cart-name">${esc(item.name)}</div><div class="cart-price">${fmtMoney(item.price)} each</div></div>
+          <div class="qty-control">
+            <button class="qty-btn" onclick="changeQty(${item.id},-1)">−</button>
+            <span class="qty-num">${item.qty}</span>
+            <button class="qty-btn" onclick="changeQty(${item.id},1)">+</button>
+          </div>
+          <span style="font-weight:700;min-width:52px;text-align:right">${fmtMoney(item.price*item.qty)}</span>
+        </div>
+      `).join('')}
+    </div>
+    <div class="card" style="margin-top:16px">
+      <div class="card-header"><span class="card-title">📍 Delivery Location</span></div>
+      <div class="location-drop ${state.cartLocation ? 'location-set' : ''}" onclick="openModal('setLocation')">
+        ${state.cartLocation ? `✅ Location set: ${esc(state.cartLocation)}` : '📍 Click to drop your delivery location'}
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title" style="margin-bottom:16px">Order Summary</div>
+    ${toFree > 0 ? `<div class="alert alert-info">Add ${fmtMoney(toFree)} more for <strong>FREE delivery</strong>!</div>` : `<div class="alert alert-success">🎉 You got free delivery!</div>`}
+    <div style="display:flex;justify-content:space-between;margin-bottom:10px;font-size:13px"><span>Subtotal</span><span>${fmtMoney(total)}</span></div>
+    <div style="display:flex;justify-content:space-between;margin-bottom:10px;font-size:13px"><span>Delivery Fee</span><span style="color:${fee===0?'var(--success)':'inherit'}">${fee===0?'FREE ✨':fmtMoney(fee)}</span></div>
+    <hr class="divider">
+    <div style="display:flex;justify-content:space-between;font-size:16px;font-weight:700;margin-bottom:20px"><span>Total</span><span style="color:var(--primary)">${fmtMoney(grand)}</span></div>
+    <div class="card-title" style="margin-bottom:12px;font-size:13px">Pay with:</div>
+    <button class="btn btn-primary w-full" style="width:100%;justify-content:center;margin-bottom:10px" onclick="placeOrder('wallet')">💰 Wallet (${fmtMoney(user.wallet)})</button>
+    <button class="btn btn-ghost w-full" style="width:100%;justify-content:center" onclick="openModal('directPay')">📱 ABA / ACLEDA Direct</button>
+  </div>
+</div>
+<style>.cart-layout{grid-template-columns:1fr 340px}@media(max-width:900px){.cart-layout{grid-template-columns:1fr!important}}</style>`;
+}
+
+// ===== MY ORDERS =====
+function renderMyOrders() {
+  const myOrders = db.orders.filter(o => o.customerId === state.user.id);
+  if (myOrders.length === 0) return `<div class="empty-state"><div class="empty-icon">📦</div><p>No orders yet.</p></div>`;
+  const statusSteps = ['pending', 'preparing', 'out_for_delivery', 'delivered'];
+  const statusLabel = { pending: 'Pending', pending_payment: 'Pending Payment', preparing: 'Preparing', out_for_delivery: 'Out for Delivery', delivered: 'Delivered' };
+  return myOrders.map(o => {
+    const stepIdx = statusSteps.indexOf(o.status);
+    const driver = db.users.find(u => u.id === o.driverId);
+    return `
+<div class="order-card" style="margin-bottom:16px">
+  <div class="order-header">
+    <span style="font-weight:700">Order #${o.id}</span>
+    <span class="badge badge-${o.status.replace('_','-').replace('pending-payment','pending')}">${statusLabel[o.status]||o.status}</span>
+  </div>
+  <div class="order-items">${o.items.map(i=>`${i.emoji} ${i.name} ×${i.qty}`).join(' · ')}</div>
+  <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:12px">
+    <span style="color:var(--muted)">📍 ${esc(o.location)}</span>
+    <span style="font-weight:700;color:var(--primary)">${fmtMoney(o.grand)}</span>
+  </div>
+  ${o.status !== 'pending_payment' ? `
+  <div class="status-steps">
+    ${['Pending','Preparing','On the Way','Delivered'].map((label,i) => `
+    <div class="step ${i<stepIdx?'done':i===stepIdx?'active':''}">
+      <div class="step-circle">${i<stepIdx?'✓':['⏳','👨‍🍳','🛵','🎉'][i]}</div>
+      <div class="step-label">${label}</div>
+    </div>`).join('')}
+  </div>` : `<div class="alert alert-warning">⏳ Waiting for payment confirmation</div>`}
+  ${driver ? `<div style="font-size:12px;color:var(--muted);margin-top:8px">🛵 Driver: ${esc(driver.name)}</div>` : ''}
+  ${o.messages.length > 0 ? `<div style="margin-top:10px">${o.messages.map(m=>`<div class="msg-bubble"><div class="msg-from">${esc(m.from)}</div>${esc(m.msg)}</div>`).join('')}</div>` : ''}
+  ${o.status === 'delivered' ? `<button class="btn btn-ghost btn-sm" style="margin-top:8px" onclick="openModal('rate','${o.id}')">⭐ Rate this order</button>` : ''}
+</div>`}).join('');
+}
+
+// ===== WALLET =====
+function renderWallet() {
+  const user = db.users.find(u => u.id === state.user.id);
+  const myTx = db.transactions.filter(t => t.userId === state.user.id).slice(0, 10);
+  return `
+<div class="wallet-card">
+  <div class="wallet-label">Wallet Balance</div>
+  <div class="wallet-balance">${fmtMoney(user.wallet)}</div>
+  <div style="font-size:12px;opacity:.7;margin-top:4px">Available to spend on food orders</div>
+</div>
+<div class="card" style="margin-bottom:16px">
+  <div class="card-title" style="margin-bottom:16px">Top Up Wallet</div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap">
+    ${[5,10,20,50].map(a=>`<button class="btn btn-ghost" onclick="openModal('topup',{amount:${a}})">${fmtMoney(a)}</button>`).join('')}
+    <button class="btn btn-primary" onclick="openModal('topup',{})">Custom Amount</button>
+  </div>
+</div>
+<div class="card">
+  <div class="card-title" style="margin-bottom:16px">Transaction History</div>
+  ${myTx.length === 0 ? '<p style="color:var(--muted);font-size:13px">No transactions yet</p>' : `
+  <div class="table-wrap"><table>
+    <thead><tr><th>Date</th><th>Amount</th><th>Method</th><th>Status</th></tr></thead>
+    <tbody>${myTx.map(t=>`<tr><td style="font-size:12px;color:var(--muted)">${t.time}</td><td style="color:var(--success);font-weight:600">+${fmtMoney(t.amount)}</td><td>${esc(t.method)}</td><td><span class="badge badge-approved">Success</span></td></tr>`).join('')}</tbody>
+  </table></div>`}
+</div>`;
+}
+
+// ===== DASHBOARD (Admin/New_Admin) =====
+function renderDashboard() {
+  const totalOrders = db.orders.length;
+  const revenue = db.orders.filter(o=>o.status==='delivered').reduce((s,o)=>s+o.grand,0);
+  const customers = db.users.filter(u=>u.role==='customer').length;
+  const drivers = db.users.filter(u=>u.role==='delivery').length;
+  const pending = db.orders.filter(o=>o.status==='pending'||o.status==='pending_payment').length;
+  const pendingApprovals = db.pendingApprovals.filter(a=>a.status==='pending').length;
+  const recentOrders = db.orders.slice(0,5);
+  const statusLabel = { pending:'Pending',pending_payment:'Pending Pay',preparing:'Preparing',out_for_delivery:'Delivering',delivered:'Delivered' };
+  return `
+<div class="stats-grid">
+  <div class="stat-card"><div class="stat-icon">📦</div><div class="stat-value">${totalOrders}</div><div class="stat-label">Total Orders</div></div>
+  <div class="stat-card"><div class="stat-icon">💵</div><div class="stat-value">${fmtMoney(revenue)}</div><div class="stat-label">Revenue</div></div>
+  <div class="stat-card"><div class="stat-icon">👥</div><div class="stat-value">${customers}</div><div class="stat-label">Customers</div></div>
+  <div class="stat-card"><div class="stat-icon">🛵</div><div class="stat-value">${drivers}</div><div class="stat-label">Drivers</div></div>
+  <div class="stat-card"><div class="stat-icon">⏳</div><div class="stat-value">${pending}</div><div class="stat-label">Pending Orders</div></div>
+  ${pendingApprovals > 0 ? `<div class="stat-card" style="border-color:var(--warning)"><div class="stat-icon">✅</div><div class="stat-value" style="color:var(--warning)">${pendingApprovals}</div><div class="stat-label">Awaiting Approval</div></div>` : ''}
+</div>
+<div class="card">
+  <div class="card-header"><span class="card-title">Recent Orders</span><button class="btn btn-ghost btn-sm" onclick="nav('orders')">View All</button></div>
+  ${recentOrders.length===0?'<p class="text-muted">No orders yet</p>':`
+  <div class="table-wrap"><table>
+    <thead><tr><th>#</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th><th>Time</th></tr></thead>
+    <tbody>${recentOrders.map(o=>`<tr>
+      <td class="font-mono" style="color:var(--muted)">#${o.id}</td>
+      <td>${esc(o.customerName)}</td>
+      <td style="font-size:12px">${o.items.map(i=>i.emoji+i.name.split(' ')[0]).join(', ')}</td>
+      <td style="font-weight:600;color:var(--primary)">${fmtMoney(o.grand)}</td>
+      <td><span class="badge badge-${o.status}">${statusLabel[o.status]||o.status}</span></td>
+      <td style="font-size:11px;color:var(--muted)">${o.time}</td>
+    </tr>`).join('')}</tbody>
+  </table></div>`}
+</div>`;
+}
+
+// ===== USERS =====
+function renderUsers() {
+  const isAdmin = state.user.role === 'admin';
+  const tab = state.activeTab || (isAdmin ? 'all' : 'customer');
+  const roles = isAdmin ? ['all','admin','new_admin','customer','delivery'] : ['customer','delivery'];
+  const users = db.users.filter(u => u.id !== 1 && (tab==='all' || u.role===tab));
+  const roleColors = { admin:'badge-admin', new_admin:'badge-new_admin', customer:'badge-customer', delivery:'badge-delivery-role' };
+  return `
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+  <div class="tabs" style="margin-bottom:0">
+    ${roles.map(r=>`<button class="tab-btn ${tab===r?'active':''}" onclick="state.activeTab='${r}';render()">${r==='all'?'All':r.replace('_',' ')}</button>`).join('')}
+  </div>
+  ${isAdmin ? `<button class="btn btn-primary btn-sm" onclick="openModal('createUser')">+ New User</button>` : ''}
+</div>
+<div class="card">
+  <div class="table-wrap"><table>
+    <thead><tr><th>Name</th><th>Phone</th><th>Role</th><th>Wallet</th><th>Joined</th><th>Actions</th></tr></thead>
+    <tbody>
+    ${users.length===0?`<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:24px">No users found</td></tr>`:''}
+    ${users.map(u=>`<tr>
+      <td style="font-weight:500">${esc(u.name)}</td>
+      <td style="color:var(--muted);font-size:12px">${esc(u.phone)}</td>
+      <td><span class="badge ${roleColors[u.role]||''}">${u.role}</span></td>
+      <td>${fmtMoney(u.wallet||0)}</td>
+      <td style="font-size:11px;color:var(--muted)">${new Date(u.createdAt).toLocaleDateString()}</td>
+      <td>
+        <button class="btn btn-ghost btn-xs" onclick="openModal('editUser','${u.id}')">Edit</button>
+        ${(isAdmin || state.user.role==='new_admin') && u.role!=='admin' && u.role!=='new_admin' ? `<button class="btn btn-danger btn-xs" style="margin-left:4px" onclick="deleteUser(${u.id})">Del</button>` : ''}
+        ${isAdmin && u.role==='customer' ? `<button class="btn btn-ghost btn-xs" style="margin-left:4px" onclick="openModal('topupAdmin','${u.id}')">💰</button>` : ''}
+      </td>
+    </tr>`).join('')}
+    </tbody>
+  </table></div>
+</div>`;
+}
+
+function deleteUser(id) {
+  const u = db.users.find(u => u.id === id);
+  if (!u) return;
+  if (!confirm(`Delete user "${u.name}"?`)) return;
+  db.users = db.users.filter(u => u.id !== id);
+  addLog(`Deleted user: ${u.name} (${u.role})`, id);
+  showAlert('success', `User "${u.name}" deleted.`);
+}
+
+// ===== FOODS (Admin/New_Admin) =====
+function renderFoods() {
+  const isAdmin = state.user.role === 'admin';
+  const foods = isAdmin ? db.foods : db.foods.filter(f => f.status !== 'rejected');
+  const tab = state.activeTab || 'all';
+  const filtered = foods.filter(f => tab==='all' || f.status===tab);
+  return `
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+  <div class="tabs" style="margin-bottom:0">
+    <button class="tab-btn ${tab==='all'?'active':''}" onclick="state.activeTab='all';render()">All</button>
+    <button class="tab-btn ${tab==='approved'?'active':''}" onclick="state.activeTab='approved';render()">Approved</button>
+    <button class="tab-btn ${tab==='pending'?'active':''}" onclick="state.activeTab='pending';render()">Pending</button>
+    ${isAdmin?`<button class="tab-btn ${tab==='rejected'?'active':''}" onclick="state.activeTab='rejected';render()">Rejected</button>`:''}
+  </div>
+  <button class="btn btn-primary btn-sm" onclick="openModal('addFood')">+ Add Food</button>
+</div>
+<div class="food-grid">
+${filtered.map(f=>`
+  <div class="food-card" style="${f.status==='pending'?'border-color:var(--warning)':f.status==='rejected'?'border-color:var(--danger)':''}">
+    <div class="food-emoji">${f.emoji}</div>
+    <div class="food-body">
+      <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px">
+        <div class="food-name">${esc(f.name)}</div>
+        <span class="badge badge-${f.status}">${f.status}</span>
+      </div>
+      <div class="food-desc">${esc(f.desc)}</div>
+      <div class="food-footer">
+        <div class="food-price">${fmtMoney(f.price)}</div>
+        <div class="food-actions">
+          <button class="btn btn-ghost btn-xs" onclick="openModal('editFood','${f.id}')">Edit</button>
+          ${isAdmin||state.user.role==='new_admin'?`<button class="btn btn-danger btn-xs" onclick="deleteFood(${f.id})">Del</button>`:''}
+        </div>
+      </div>
+    </div>
+  </div>
+`).join('')}
+${filtered.length===0?'<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">🍽️</div><p>No food items found</p></div>':''}
+</div>`;
+}
+
+function deleteFood(id) {
+  const f = db.foods.find(f => f.id === id);
+  if (!f || !confirm(`Delete "${f.name}"?`)) return;
+  if (state.user.role === 'new_admin') {
+    addLog(`New_Admin requested delete food: ${f.name}`, id);
+    showAlert('warning', 'Delete request logged. Admin will review.');
+    return;
+  }
+  db.foods = db.foods.filter(f => f.id !== id);
+  addLog(`Deleted food: ${f.name}`, id);
+  showAlert('success', `"${f.name}" deleted.`);
+}
+
+// ===== APPROVALS =====
+function renderApprovals() {
+  const pending = db.pendingApprovals.filter(a => a.status === 'pending');
+  if (pending.length === 0) return `<div class="empty-state"><div class="empty-icon">✅</div><p>No pending approvals</p></div>`;
+  return `
+<div class="card">
+  ${pending.map(a => `
+  <div style="padding:16px;border-bottom:1px solid var(--border)">
+    <div style="display:flex;align-items:start;justify-content:space-between">
+      <div>
+        <div style="font-weight:600;margin-bottom:4px">${esc(a.typeLabel)}</div>
+        <div style="font-size:12px;color:var(--muted)">By: ${esc(a.requestedBy)} · ${a.time}</div>
+        <div style="font-size:13px;margin-top:8px;background:var(--surface);padding:10px;border-radius:8px">${esc(a.description)}</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-shrink:0;margin-left:16px">
+        <button class="btn btn-success btn-sm" onclick="approveItem(${a.id})">Approve</button>
+        <button class="btn btn-danger btn-sm" onclick="rejectItem(${a.id})">Reject</button>
+      </div>
+    </div>
+  </div>`).join('')}
+</div>`;
+}
+
+function approveItem(id) {
+  const a = db.pendingApprovals.find(a => a.id === id);
+  if (!a) return;
+  a.status = 'approved';
+  if (a.type === 'food_add') { const f = db.foods.find(f => f.id === a.foodId); if (f) f.status = 'approved'; }
+  if (a.type === 'limit_change') { db.settings.freeDeliveryLimit = a.newLimit; }
+  addLog(`Approved: ${a.typeLabel}`, id);
+  addNotif(a.requestedById, `✅ Your request "${a.typeLabel}" was approved!`);
+  showAlert('success', 'Approved!');
+}
+function rejectItem(id) {
+  const a = db.pendingApprovals.find(a => a.id === id);
+  if (!a) return;
+  a.status = 'rejected';
+  if (a.type === 'food_add') { const f = db.foods.find(f => f.id === a.foodId); if (f) f.status = 'rejected'; }
+  addLog(`Rejected: ${a.typeLabel}`, id);
+  addNotif(a.requestedById, `❌ Your request "${a.typeLabel}" was rejected.`);
+  showAlert('success', 'Rejected.');
+}
+
+// ===== AUDIT LOGS =====
+function renderAuditLogs() {
+  const logs = db.auditLogs.slice(0, 50);
+  return `
+<div class="card">
+  <div class="table-wrap"><table>
+    <thead><tr><th>Time</th><th>User</th><th>Role</th><th>Action</th></tr></thead>
+    <tbody>
+    ${logs.length===0?`<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:24px">No logs yet</td></tr>`:''}
+    ${logs.map(l=>`<tr>
+      <td style="font-size:11px;color:var(--muted);white-space:nowrap">${l.time}</td>
+      <td style="font-weight:500">${esc(l.userName)}</td>
+      <td><span class="badge badge-${l.role}">${l.role}</span></td>
+      <td style="font-size:12px">${esc(l.action)}</td>
+    </tr>`).join('')}
+    </tbody>
+  </table></div>
+</div>`;
+}
+
+// ===== SETTINGS =====
+function renderSettings() {
+  return `
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+  <div class="card">
+    <div class="card-title" style="margin-bottom:16px">Business Rules</div>
+    <div class="form-group">
+      <label class="form-label">Free Delivery Limit ($)</label>
+      <input class="form-input" id="s-limit" value="${db.settings.freeDeliveryLimit}" type="number" min="0">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Delivery Fee ($)</label>
+      <input class="form-input" id="s-fee" value="${db.settings.deliveryFee}" type="number" min="0" step="0.5">
+    </div>
+    <button class="btn btn-primary" onclick="saveSettings()">Save Settings</button>
+  </div>
+  <div class="card">
+    <div class="card-title" style="margin-bottom:16px">Payment QR Codes</div>
+    
+    <div class="form-group">
+      <label class="form-label">ABA QR Code (Upload Image)</label>
+      <input type="hidden" id="s-aba" value="${esc(db.settings.qrAba)}">
+      <input class="form-input" type="file" accept="image/*" onchange="handleQRUpload('aba', this)" style="padding: 7px;">
+      ${db.settings.qrAba ? `<img src="${db.settings.qrAba}" style="height:60px; margin-top:10px; border-radius:8px; border:1px solid var(--border)">` : ''}
+    </div>
+    
+    <div class="form-group">
+      <label class="form-label">ACLEDA QR Code (Upload Image)</label>
+      <input type="hidden" id="s-acleda" value="${esc(db.settings.qrAcleda)}">
+      <input class="form-input" type="file" accept="image/*" onchange="handleQRUpload('acleda', this)" style="padding: 7px;">
+      ${db.settings.qrAcleda ? `<img src="${db.settings.qrAcleda}" style="height:60px; margin-top:10px; border-radius:8px; border:1px solid var(--border)">` : ''}
+    </div>
+    
+    <button class="btn btn-primary" onclick="saveQR()">Update QR Codes</button>
+  </div>
+</div>`;
+}
+function saveSettings() {
+  const limit = parseFloat(document.getElementById('s-limit')?.value) || 0;
+  const fee = parseFloat(document.getElementById('s-fee')?.value) || 0;
+  if (state.user.role === 'new_admin') {
+    const approval = { id: nextId('approval'), type: 'limit_change', typeLabel: `Change free delivery limit to $${limit}`, requestedBy: state.user.name, requestedById: state.user.id, newLimit: limit, status: 'pending', time: now() };
+    db.pendingApprovals.unshift(approval);
+    addLog(`Requested limit change to $${limit}`, null);
+    showAlert('warning', 'Limit change submitted for Admin approval.');
+    return;
+  }
+  db.settings.freeDeliveryLimit = limit;
+  db.settings.deliveryFee = fee;
+  addLog(`Updated settings: limit=$${limit}, fee=$${fee}`);
+  showAlert('success', 'Settings saved!');
+}
+function handleQRUpload(bank, input) {
+  const file = input.files[0];
+  if (!file) return;
+  
+  // Read the image file and convert it to a Base64 string
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    // Save the Base64 string into our hidden input field
+    document.getElementById(`s-${bank}`).value = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+function saveQR() {
+  db.settings.qrAba = document.getElementById('s-aba')?.value.trim() || '';
+  db.settings.qrAcleda = document.getElementById('s-acleda')?.value.trim() || '';
+  addLog('Updated payment QR codes');
+  showAlert('success', 'QR codes updated!');
+}
+
+// ===== ALL ORDERS (Admin) =====
+function renderAllOrders() {
+  const tab = state.activeTab || 'all';
+  const orders = tab === 'all' ? db.orders : db.orders.filter(o => o.status === tab);
+  const statusLabel = { pending:'Pending',pending_payment:'Pending Payment',preparing:'Preparing',out_for_delivery:'Out for Delivery',delivered:'Delivered' };
+  const drivers = db.users.filter(u => u.role === 'delivery');
+  return `
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+  <div class="tabs" style="margin-bottom:0">
+    ${['all','pending','pending_payment','preparing','out_for_delivery','delivered'].map(s=>`<button class="tab-btn ${tab===s?'active':''}" onclick="state.activeTab='${s}';render()">${statusLabel[s]||'All'}</button>`).join('')}
+  </div>
+</div>
+${orders.length===0?`<div class="empty-state"><div class="empty-icon">📦</div><p>No orders</p></div>`:''}
+${orders.map(o => {
+  const customer = db.users.find(u => u.id === o.customerId);
+  const driver = db.users.find(u => u.id === o.driverId);
+  return `
+<div class="order-card">
+  <div class="order-header">
+    <div>
+      <span style="font-weight:700">Order #${o.id}</span>
+      <span class="badge badge-${o.status}" style="margin-left:8px">${statusLabel[o.status]||o.status}</span>
+    </div>
+    <span style="font-size:11px;color:var(--muted)">${o.time}</span>
+  </div>
+  <div class="order-items">${o.items.map(i=>`${i.emoji} ${i.name} ×${i.qty}`).join(' · ')}</div>
+  <div class="order-meta">
+    <span>👤 ${esc(o.customerName)}</span>
+    <span>📍 ${esc(o.location)}</span>
+    <span style="color:var(--primary);font-weight:600">${fmtMoney(o.grand)}</span>
+    ${driver?`<span>🛵 ${esc(driver.name)}</span>`:''}
+  </div>
+  <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+    ${o.status==='pending'||o.status==='pending_payment'?`<button class="btn btn-primary btn-sm" onclick="updateOrderStatus(${o.id},'preparing')">Start Preparing</button>`:''}
+    ${o.status==='preparing'?`
+      <select id="drv-${o.id}" class="form-input" style="width:auto;padding:6px 10px;font-size:12px">
+        <option value="">Assign Driver...</option>
+        ${drivers.map(d=>`<option value="${d.id}" ${o.driverId===d.id?'selected':''}>${esc(d.name)}</option>`).join('')}
+      </select>
+      <button class="btn btn-primary btn-sm" onclick="assignAndDispatch(${o.id})">Dispatch 🛵</button>
+    `:''}
+    ${o.status==='out_for_delivery'?`<button class="btn btn-success btn-sm" onclick="updateOrderStatus(${o.id},'delivered')">Mark Delivered</button>`:''}
+  </div>
+  ${o.messages.length>0?`<div style="margin-top:8px">${o.messages.map(m=>`<div class="msg-bubble"><div class="msg-from">${esc(m.from)}</div>${esc(m.msg)}</div>`).join('')}</div>`:''}
+</div>`;}).join('')}`;
+}
+
+function assignAndDispatch(orderId) {
+  const sel = document.getElementById(`drv-${orderId}`);
+  const drvId = parseInt(sel?.value);
+  if (!drvId) { showAlert('error', 'Select a driver first.'); return; }
+  const drv = db.users.find(u => u.id === drvId);
+  updateOrderStatus(orderId, 'out_for_delivery', drvId);
+  const o = db.orders.find(o => o.id === orderId);
+  addNotif(drvId, `New delivery assigned! Order #${orderId} — ${esc(o?.location)}`);
+  addLog(`Dispatched order #${orderId} to ${drv?.name}`, orderId);
+  showAlert('success', `Order #${orderId} dispatched to ${drv?.name}`);
+}
+
+// ===== DELIVERY VIEWS =====
+function renderDeliveryOrders() {
+  const available = db.orders.filter(o => o.status === 'preparing' && !o.driverId);
+  if (available.length === 0) return `<div class="empty-state"><div class="empty-icon">🛵</div><p>No available orders right now. Check back soon!</p></div>`;
+  return `
+<div class="alert alert-info">Orders dispatched by Admin will appear here. You can accept them and get the delivery location.</div>
+${available.map(o=>`
+<div class="order-card">
+  <div class="order-header"><span style="font-weight:700">Order #${o.id}</span><span style="font-size:12px;color:var(--primary);font-weight:600">${fmtMoney(o.grand)}</span></div>
+  <div class="order-items">${o.items.map(i=>`${i.emoji} ${i.name} ×${i.qty}`).join(' · ')}</div>
+  <div class="order-meta"><span>📍 ${esc(o.location)}</span></div>
+  <button class="btn btn-primary" style="margin-top:12px" onclick="acceptOrder(${o.id})">Accept Order 🛵</button>
+</div>`).join('')}`;
+}
+
+function acceptOrder(orderId) {
+  const o = db.orders.find(o => o.id === orderId);
+  if (!o) return;
+  o.driverId = state.user.id;
+  o.status = 'out_for_delivery';
+  addLog(`Driver accepted order #${orderId}`, orderId);
+  addNotif(o.customerId, `🛵 Your order #${orderId} has been picked up and is on the way!`);
+  showAlert('success', `You accepted order #${orderId}! Head to ${o.location}`);
+  nav('deliveryActive');
+}
+
+function renderDeliveryActive() {
+  const active = db.orders.find(o => o.driverId === state.user.id && (o.status === 'out_for_delivery' || o.status === 'preparing'));
+  if (!active) return `<div class="empty-state"><div class="empty-icon">🛵</div><p>No active delivery. <span style="color:var(--primary);cursor:pointer" onclick="nav('deliveryOrders')">View available orders →</span></p></div>`;
+  const customer = db.users.find(u => u.id === active.customerId);
+  return `
+<div class="card" style="margin-bottom:16px">
+  <div class="card-title" style="margin-bottom:4px">Order #${active.id}</div>
+  <div style="font-size:13px;color:var(--muted);margin-bottom:16px">Active Delivery</div>
+  <div style="background:var(--surface);border-radius:10px;padding:16px;margin-bottom:16px">
+    <div style="font-size:12px;color:var(--muted);margin-bottom:4px">DELIVER TO</div>
+    <div style="font-size:18px;font-weight:700">📍 ${esc(active.location)}</div>
+    <div style="font-size:13px;color:var(--muted);margin-top:4px">Customer: ${esc(customer?.name)}</div>
+  </div>
+  <div style="margin-bottom:16px">
+    ${active.items.map(i=>`<div style="display:flex;justify-content:space-between;font-size:13px;padding:6px 0;border-bottom:1px solid var(--border)"><span>${i.emoji} ${i.name} ×${i.qty}</span><span>${fmtMoney(i.price*i.qty)}</span></div>`).join('')}
+    <div style="display:flex;justify-content:space-between;font-size:14px;font-weight:700;padding:10px 0;color:var(--primary)"><span>Total</span><span>${fmtMoney(active.grand)}</span></div>
+  </div>
+  <div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap">
+    <button class="btn btn-primary" onclick="notifyArrival(${active.id})">📍 I'm Here! Notify Customer</button>
+    <button class="btn btn-success" onclick="updateOrderStatus(${active.id},'delivered');nav('deliveryHistory')">✅ Mark Delivered</button>
+  </div>
+</div>
+<div class="card">
+  <div class="card-title" style="margin-bottom:12px">💬 Message Customer</div>
+  ${active.messages.map(m=>`<div class="msg-bubble"><div class="msg-from">${esc(m.from)}</div>${esc(m.msg)}</div>`).join('')}
+  <div style="display:flex;gap:10px;margin-top:12px">
+    <input class="form-input" id="msg-input" placeholder="Type a message...">
+    <button class="btn btn-primary" onclick="sendDeliveryMsg(${active.id})">Send</button>
+  </div>
+</div>`;
+}
+
+function notifyArrival(orderId) {
+  sendMessage(orderId, state.user.id, state.user.name, "I've arrived at your location! Please come out to collect your order 🛵");
+  showAlert('success', 'Customer has been notified of your arrival!');
+}
+function sendDeliveryMsg(orderId) {
+  const inp = document.getElementById('msg-input');
+  if (!inp?.value.trim()) return;
+  sendMessage(orderId, state.user.id, state.user.name, inp.value.trim());
+  inp.value = '';
+}
+
+function renderDeliveryHistory() {
+  const history = db.orders.filter(o => o.driverId === state.user.id && o.status === 'delivered');
+  if (history.length === 0) return `<div class="empty-state"><div class="empty-icon">📋</div><p>No deliveries completed yet</p></div>`;
+  return `
+<div class="card">
+  <div class="table-wrap"><table>
+    <thead><tr><th>Order #</th><th>Customer</th><th>Location</th><th>Amount</th><th>Date</th></tr></thead>
+    <tbody>
+    ${history.map(o=>`<tr>
+      <td class="font-mono">#${o.id}</td>
+      <td>${esc(o.customerName)}</td>
+      <td style="font-size:12px">${esc(o.location)}</td>
+      <td style="color:var(--success);font-weight:600">${fmtMoney(o.grand)}</td>
+      <td style="font-size:11px;color:var(--muted)">${o.time}</td>
+    </tr>`).join('')}
+    </tbody>
+  </table></div>
+</div>`;
+}
+
+// ===================== MODALS =====================
+function renderModals() {
+  const root = document.getElementById('modal-root');
+  if (!state.modal) { root.innerHTML = ''; return; }
+  const { name, data } = state.modal;
+  let content = '';
+
+  if (name === 'recipe') {
+    const f = db.foods.find(f => String(f.id) === String(data));
+    if (!f) { root.innerHTML = ''; return; }
+    content = `
+<div class="modal">
+  <button class="modal-close" onclick="closeModal()">✕</button>
+  <div style="text-align:center;font-size:64px;margin-bottom:12px">${f.emoji}</div>
+  <h2 class="modal-title" style="text-align:center">${esc(f.name)}</h2>
+  <p style="color:var(--muted);font-size:13px;text-align:center;margin-bottom:20px">${esc(f.desc)}</p>
+  <div style="background:var(--surface);border-radius:10px;padding:16px;margin-bottom:20px">
+    <div style="font-size:12px;color:var(--primary);font-weight:700;margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px">How to Make</div>
+    <p style="font-size:13px;line-height:1.7;color:var(--text)">${esc(f.recipe)}</p>
+  </div>
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <span style="font-size:20px;font-weight:800;color:var(--primary)">${fmtMoney(f.price)}</span>
+    <button class="btn btn-primary" onclick="addToCart(${JSON.stringify(f).replace(/"/g,'&quot;')});closeModal()">Add to Cart +</button>
+  </div>
+</div>`;
+  }
+
+  else if (name === 'setLocation') {
+    const locations = ['Phnom Penh, BKK1', 'Phnom Penh, Toul Kork', 'Phnom Penh, Daun Penh', 'Phnom Penh, Chamkarmon', 'Phnom Penh, Sen Sok', 'Phnom Penh, Meanchey'];
+    content = `
+<div class="modal">
+  <button class="modal-close" onclick="closeModal()">✕</button>
+  <h2 class="modal-title">📍 Drop Location</h2>
+  <p style="font-size:13px;color:var(--muted);margin-bottom:16px">Select a preset location or enter a custom address.</p>
+  <div style="display:grid;gap:8px;margin-bottom:16px">
+    ${locations.map(l=>`<div class="location-drop" onclick="state.cartLocation='${l}';closeModal();render()">${l}</div>`).join('')}
+  </div>
+  <div class="form-group" style="margin-bottom:0">
+    <label class="form-label">Or type custom address</label>
+    <div style="display:flex;gap:8px"><input class="form-input" id="custom-loc" placeholder="Enter full address..."><button class="btn btn-primary" onclick="setCustomLocation()">Set</button></div>
+  </div>
+</div>`;
+  }
+
+  else if (name === 'directPay') {
+    const grand = grandTotal();
+    const hasAba = !!db.settings.qrAba;
+    const hasAcleda = !!db.settings.qrAcleda;
+    content = `
+<div class="modal">
+  <button class="modal-close" onclick="closeModal()">✕</button>
+  <h2 class="modal-title">💳 Direct Checkout</h2>
+  <p style="font-size:13px;color:var(--muted);margin-bottom:20px">Pay ${fmtMoney(grand)} directly via bank. Scan QR and confirm.</p>
+  <div class="tabs"><button class="tab-btn active" id="pay-tab-aba" onclick="switchPayTab('aba')">ABA Bank</button><button class="tab-btn" id="pay-tab-acleda" onclick="switchPayTab('acleda')">ACLEDA</button></div>
+  <div id="pay-aba">
+    ${hasAba?`<div class="qr-display"><img src="${esc(db.settings.qrAba)}" alt="ABA QR" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%23eee%22/><text x=%2250%22 y=%2255%22 text-anchor=%22middle%22 font-size=%2210%22>QR Code</text></svg>'"></div>`:
+    `<div class="alert alert-warning">No ABA QR code set. Ask Admin to upload one.</div>`}
+  </div>
+  <div id="pay-acleda" style="display:none">
+    ${hasAcleda?`<div class="qr-display"><img src="${esc(db.settings.qrAcleda)}" alt="ACLEDA QR"></div>`:
+    `<div class="alert alert-warning">No ACLEDA QR code set. Ask Admin to upload one.</div>`}
+  </div>
+  <p style="font-size:12px;color:var(--muted);text-align:center;margin:16px 0">Amount: <strong style="color:var(--primary)">${fmtMoney(grand)}</strong></p>
+  <button class="btn btn-success w-full" style="width:100%;justify-content:center" onclick="placeOrder('direct')">✅ I've Paid — Confirm Order</button>
+</div>`;
+  }
+
+  else if (name === 'topup') {
+    const preset = data?.amount;
+    const required = data?.required;
+    content = `
+<div class="modal">
+  <button class="modal-close" onclick="closeModal()">✕</button>
+  <h2 class="modal-title">💰 Top Up Wallet</h2>
+  ${required?`<div class="alert alert-warning">You need at least ${fmtMoney(required)} more to complete your order.</div>`:''}
+  <div class="form-group"><label class="form-label">Amount ($)</label><input class="form-input" id="topup-amount" type="number" min="1" value="${preset||''}"></div>
+  <div class="tabs"><button class="tab-btn active" id="tu-tab-aba" onclick="switchTuTab('aba')">ABA Bank</button><button class="tab-btn" id="tu-tab-acleda" onclick="switchTuTab('acleda')">ACLEDA</button></div>
+  <div id="tu-aba">
+    ${db.settings.qrAba?`<div class="qr-display"><img src="${esc(db.settings.qrAba)}" alt="ABA QR"></div>`:`<div class="alert alert-warning">No ABA QR set by Admin</div>`}
+  </div>
+  <div id="tu-acleda" style="display:none">
+    ${db.settings.qrAcleda?`<div class="qr-display"><img src="${esc(db.settings.qrAcleda)}" alt="ACLEDA QR"></div>`:`<div class="alert alert-warning">No ACLEDA QR set by Admin</div>`}
+  </div>
+  <p style="font-size:12px;color:var(--muted);text-align:center;margin:16px 0">Scan QR, pay amount, then confirm below.</p>
+  <button class="btn btn-success w-full" style="width:100%;justify-content:center" onclick="confirmTopup()">✅ Confirm Top Up</button>
+</div>`;
+  }
+
+  else if (name === 'topupAdmin') {
+    const uid = parseInt(data);
+    const u = db.users.find(u => u.id === uid);
+    content = `
+<div class="modal">
+  <button class="modal-close" onclick="closeModal()">✕</button>
+  <h2 class="modal-title">💰 Add Wallet Balance</h2>
+  <p style="font-size:13px;color:var(--muted);margin-bottom:16px">Adding balance to: <strong>${esc(u?.name)}</strong></p>
+  <div class="form-group"><label class="form-label">Current Balance</label><input class="form-input" value="${fmtMoney(u?.wallet||0)}" disabled></div>
+  <div class="form-group"><label class="form-label">Amount to Add ($)</label><input class="form-input" id="admin-topup-amount" type="number" min="0.01" step="0.01" placeholder="0.00"></div>
+  <button class="btn btn-primary" onclick="adminTopup(${uid})">Add Balance</button>
+</div>`;
+  }
+
+  else if (name === 'rate') {
+    const orderId = parseInt(data);
+    content = `
+<div class="modal">
+  <button class="modal-close" onclick="closeModal()">✕</button>
+  <h2 class="modal-title">⭐ Rate Your Order</h2>
+  <div class="form-group">
+    <label class="form-label">Food Quality</label>
+    <div class="stars" id="food-stars">
+      ${[1,2,3,4,5].map(i=>`<span class="star" onclick="setRating('food',${i})">⭐</span>`).join('')}
+    </div>
+  </div>
+  <div class="form-group">
+    <label class="form-label">Delivery Driver</label>
+    <div class="stars" id="drv-stars">
+      ${[1,2,3,4,5].map(i=>`<span class="star" onclick="setRating('drv',${i})">⭐</span>`).join('')}
+    </div>
+  </div>
+  <div class="form-group"><label class="form-label">Comment (optional)</label><textarea class="form-input" id="rate-comment" rows="3" placeholder="How was your experience?"></textarea></div>
+  <button class="btn btn-primary" onclick="submitRating(${orderId})">Submit Rating</button>
+</div>`;
+  }
+
+  else if (name === 'createUser') {
+    const isAdmin = state.user.role === 'admin';
+    content = `
+<div class="modal">
+  <button class="modal-close" onclick="closeModal()">✕</button>
+  <h2 class="modal-title">+ Create User</h2>
+  <div class="form-group"><label class="form-label">Full Name</label><input class="form-input" id="cu-name" placeholder="Full name"></div>
+  <div class="form-group"><label class="form-label">Phone</label><input class="form-input" id="cu-phone" placeholder="Phone number"></div>
+  <div class="form-group"><label class="form-label">Password</label><input class="form-input" id="cu-pass" type="password" placeholder="Password"></div>
+  <div class="form-group"><label class="form-label">Role</label>
+    <select class="form-input" id="cu-role">
+      ${isAdmin?'<option value="new_admin">New Admin</option>':''}
+      <option value="customer">Customer</option>
+      <option value="delivery">Delivery Driver</option>
+    </select>
+  </div>
+  <button class="btn btn-primary" onclick="createUser()">Create User</button>
+</div>`;
+  }
+
+  else if (name === 'editUser') {
+    const u = db.users.find(u => String(u.id) === String(data));
+    if (!u) { root.innerHTML = ''; return; }
+    content = `
+<div class="modal">
+  <button class="modal-close" onclick="closeModal()">✕</button>
+  <h2 class="modal-title">Edit User — ${esc(u.name)}</h2>
+  <div class="form-group"><label class="form-label">Name</label><input class="form-input" id="eu-name" value="${esc(u.name)}"></div>
+  <div class="form-group"><label class="form-label">Phone</label><input class="form-input" id="eu-phone" value="${esc(u.phone)}"></div>
+  <div class="form-group"><label class="form-label">New Password (leave blank to keep)</label><input class="form-input" id="eu-pass" type="password" placeholder="New password..."></div>
+  <button class="btn btn-primary" onclick="editUser(${u.id})">Save Changes</button>
+</div>`;
+  }
+
+  else if (name === 'addFood') {
+    content = `
+<div class="modal modal-wide">
+  <button class="modal-close" onclick="closeModal()">✕</button>
+  <h2 class="modal-title">+ Add Food Item</h2>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+    <div class="form-group"><label class="form-label">Name</label><input class="form-input" id="af-name" placeholder="Food name"></div>
+    <div class="form-group"><label class="form-label">Price ($)</label><input class="form-input" id="af-price" type="number" min="0.5" step="0.5" placeholder="0.00"></div>
+    <div class="form-group"><label class="form-label">Emoji Icon</label><input class="form-input" id="af-emoji" placeholder="🍜" maxlength="4"></div>
+    <div class="form-group"><label class="form-label">Category</label><input class="form-input" id="af-cat" placeholder="e.g. Traditional, Noodles"></div>
+  </div>
+  <div class="form-group"><label class="form-label">Description</label><textarea class="form-input" id="af-desc" rows="2" placeholder="Brief description..."></textarea></div>
+  <div class="form-group"><label class="form-label">How to Make (Recipe)</label><textarea class="form-input" id="af-recipe" rows="3" placeholder="Step-by-step recipe..."></textarea></div>
+  <button class="btn btn-primary" onclick="addFood()">Add Food ${state.user.role==='new_admin'?'(Submit for Approval)':''}</button>
+</div>`;
+  }
+
+  else if (name === 'editFood') {
+    const f = db.foods.find(f => String(f.id) === String(data));
+    if (!f) { root.innerHTML = ''; return; }
+    content = `
+<div class="modal modal-wide">
+  <button class="modal-close" onclick="closeModal()">✕</button>
+  <h2 class="modal-title">Edit — ${esc(f.name)}</h2>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+    <div class="form-group"><label class="form-label">Name</label><input class="form-input" id="ef-name" value="${esc(f.name)}"></div>
+    <div class="form-group"><label class="form-label">Price ($)</label><input class="form-input" id="ef-price" type="number" value="${f.price}"></div>
+    <div class="form-group"><label class="form-label">Emoji</label><input class="form-input" id="ef-emoji" value="${esc(f.emoji)}" maxlength="4"></div>
+    <div class="form-group"><label class="form-label">Category</label><input class="form-input" id="ef-cat" value="${esc(f.cat)}"></div>
+  </div>
+  <div class="form-group"><label class="form-label">Description</label><textarea class="form-input" id="ef-desc" rows="2">${esc(f.desc)}</textarea></div>
+  <div class="form-group"><label class="form-label">Recipe</label><textarea class="form-input" id="ef-recipe" rows="3">${esc(f.recipe)}</textarea></div>
+  <button class="btn btn-primary" onclick="editFood(${f.id})">Save Changes</button>
+</div>`;
+  }
+
+  root.innerHTML = `<div class="modal-overlay" onclick="if(event.target===this)closeModal()">${content}</div>`;
+}
+
+function bindApp() {
+  // keyboard shortcut
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal(); state.showNotif = false; render(); } }, { once: true });
+}
+
+// ===================== MODAL ACTIONS =====================
+function setCustomLocation() {
+  const v = document.getElementById('custom-loc')?.value.trim();
+  if (!v) return;
+  state.cartLocation = v;
+  closeModal();
+}
+
+function switchPayTab(tab) {
+  document.getElementById('pay-aba').style.display = tab === 'aba' ? '' : 'none';
+  document.getElementById('pay-acleda').style.display = tab === 'acleda' ? '' : 'none';
+  document.getElementById('pay-tab-aba').className = `tab-btn ${tab==='aba'?'active':''}`;
+  document.getElementById('pay-tab-acleda').className = `tab-btn ${tab==='acleda'?'active':''}`;
+}
+function switchTuTab(tab) {
+  document.getElementById('tu-aba').style.display = tab === 'aba' ? '' : 'none';
+  document.getElementById('tu-acleda').style.display = tab === 'acleda' ? '' : 'none';
+  document.getElementById('tu-tab-aba').className = `tab-btn ${tab==='aba'?'active':''}`;
+  document.getElementById('tu-tab-acleda').className = `tab-btn ${tab==='acleda'?'active':''}`;
+}
+
+let _ratings = { food: 0, drv: 0 };
+function setRating(type, val) {
+  _ratings[type] = val;
+  const containerId = type === 'food' ? 'food-stars' : 'drv-stars';
+  const container = document.getElementById(containerId);
+  if (!container) return;
+  container.querySelectorAll('.star').forEach((el, i) => { el.textContent = i < val ? '⭐' : '☆'; el.style.opacity = i < val ? '1' : '.4'; });
+}
+function submitRating(orderId) {
+  const comment = document.getElementById('rate-comment')?.value.trim() || '';
+  db.ratings.push({ id: nextId('rating'), orderId, foodRating: _ratings.food, drvRating: _ratings.drv, comment, time: now() });
+  _ratings = { food: 0, drv: 0 };
+  addLog(`Rated order #${orderId}`);
+  closeModal();
+  showAlert('success', 'Thank you for your rating! 🌟');
+}
+
+function confirmTopup() {
+  const amount = parseFloat(document.getElementById('topup-amount')?.value) || 0;
+  if (amount <= 0) { showAlert('error', 'Enter a valid amount.'); return; }
+  const u = db.users.find(u => u.id === state.user.id);
+  u.wallet += amount;
+  state.user = u;
+  const tx = { id: nextId('tx'), userId: u.id, amount, method: 'ABA/ACLEDA', time: now(), ts: ts() };
+  db.transactions.push(tx);
+  addLog(`Topped up wallet: +${fmtMoney(amount)}`);
+  closeModal();
+  showAlert('success', `${fmtMoney(amount)} added to your wallet! New balance: ${fmtMoney(u.wallet)}`);
+}
+
+function adminTopup(uid) {
+  const amount = parseFloat(document.getElementById('admin-topup-amount')?.value) || 0;
+  if (amount <= 0) { showAlert('error', 'Enter a valid amount.'); return; }
+  const u = db.users.find(u => u.id === uid);
+  u.wallet += amount;
+  db.transactions.push({ id: nextId('tx'), userId: uid, amount, method: 'Admin Credit', time: now(), ts: ts() });
+  addLog(`Added ${fmtMoney(amount)} to ${u.name}'s wallet`, uid);
+  addNotif(uid, `💰 ${fmtMoney(amount)} was added to your wallet by Admin!`);
+  closeModal();
+  showAlert('success', `Added ${fmtMoney(amount)} to ${u.name}`);
+}
+
+function createUser() {
+  const name = document.getElementById('cu-name')?.value.trim();
+  const phone = document.getElementById('cu-phone')?.value.trim();
+  const pass = document.getElementById('cu-pass')?.value;
+  const role = document.getElementById('cu-role')?.value;
+  if (!name || !phone || !pass || !role) { showAlert('error', 'All fields required.'); return; }
+  if (db.users.find(u => u.phone === phone)) { showAlert('error', 'Phone already in use.'); return; }
+  const u = { id: nextId('user'), role, name, phone, password: pass, wallet: 0, active: true, createdAt: ts(), pinnedFoods: [] };
+  db.users.push(u);
+  if (state.user.role === 'new_admin') addLog(`Created ${role} account: ${name}`);
+  else addLog(`Created ${role} account: ${name}`);
+  closeModal();
+  showAlert('success', `${role} account "${name}" created.`);
+}
+
+function editUser(uid) {
+  const u = db.users.find(u => u.id === uid);
+  if (!u) return;
+  const name = document.getElementById('eu-name')?.value.trim();
+  const phone = document.getElementById('eu-phone')?.value.trim();
+  const pass = document.getElementById('eu-pass')?.value;
+  if (!name || !phone) { showAlert('error', 'Name and phone required.'); return; }
+  const old = `${u.name}/${u.phone}`;
+  u.name = name; u.phone = phone;
+  if (pass) u.password = pass;
+  addLog(`Updated user ${old} → ${name}/${phone}`, uid);
+  if (state.user.role === 'new_admin') {
+    const admin = db.users.find(u => u.role === 'admin');
+    if (admin) addNotif(admin.id, `${state.user.name} edited user: ${name} (was ${old})`);
+  }
+  if (u.id === state.user.id) state.user = u;
+  closeModal();
+  showAlert('success', 'User updated!');
+}
+
+function addFood() {
+  const name = document.getElementById('af-name')?.value.trim();
+  const price = parseFloat(document.getElementById('af-price')?.value) || 0;
+  const emoji = document.getElementById('af-emoji')?.value.trim() || '🍽️';
+  const cat = document.getElementById('af-cat')?.value.trim() || 'Other';
+  const desc = document.getElementById('af-desc')?.value.trim();
+  const recipe = document.getElementById('af-recipe')?.value.trim();
+  if (!name || price <= 0) { showAlert('error', 'Name and price required.'); return; }
+  const isNewAdmin = state.user.role === 'new_admin';
+  const f = { id: nextId('food'), name, price, emoji, cat, desc: desc||'', recipe: recipe||'', status: isNewAdmin ? 'pending' : 'approved', createdBy: state.user.id };
+  db.foods.push(f);
+  if (isNewAdmin) {
+    const approval = { id: nextId('approval'), type: 'food_add', typeLabel: `Add food: ${name} (${fmtMoney(price)})`, foodId: f.id, requestedBy: state.user.name, requestedById: state.user.id, status: 'pending', description: `${emoji} ${name} — ${fmtMoney(price)} — ${desc}`, time: now() };
+    db.pendingApprovals.unshift(approval);
+    addLog(`Submitted new food for approval: ${name}`, f.id);
+    closeModal(); showAlert('warning', `"${name}" submitted for Admin approval.`);
+  } else {
+    addLog(`Added food: ${name} — ${fmtMoney(price)}`, f.id);
+    closeModal(); showAlert('success', `"${name}" added to menu!`);
+  }
+}
+
+function editFood(fid) {
+  const f = db.foods.find(f => f.id === fid);
+  if (!f) return;
+  f.name = document.getElementById('ef-name')?.value.trim() || f.name;
+  f.price = parseFloat(document.getElementById('ef-price')?.value) || f.price;
+  f.emoji = document.getElementById('ef-emoji')?.value.trim() || f.emoji;
+  f.cat = document.getElementById('ef-cat')?.value.trim() || f.cat;
+  f.desc = document.getElementById('ef-desc')?.value.trim() || f.desc;
+  f.recipe = document.getElementById('ef-recipe')?.value.trim() || f.recipe;
+  addLog(`Edited food: ${f.name}`, fid);
+  if (state.user.role === 'new_admin') {
+    const admin = db.users.find(u => u.role === 'admin');
+    if (admin) addNotif(admin.id, `${state.user.name} edited food item: ${f.name}`);
+  }
+  closeModal(); showAlert('success', 'Food item updated!');
+}
+
+// ===================== INIT =====================
+render();
+</script>
+</body>
+</html>
